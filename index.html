@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SUBHRAJIT FOOD CENTER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!--
+IMAGE NOTE:
+All product images and QR image are loaded from the "images/" folder.
+To change images, replace the files inside the images folder
+or change the image filename in the items array below.
+-->
+
+<style>
+:root{
+  --primary:#ff6f00;
+  --secondary:#fff3e0;
+  --dark:#1a1a1a;
+  --accent:#4caf50;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:"Poppins",Arial,sans-serif;
+  background:linear-gradient(180deg,#fffaf3,#ffe0b2);
+  color:#222;
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,var(--primary),#ff9800);
+  color:#fff;
+  padding:28px 15px;
+  text-align:center;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+header h1{margin:0;font-size:34px;letter-spacing:1px}
+header p{margin-top:6px;opacity:.9}
+
+/* CART ICON */
+.cart-icon{
+  position:fixed;
+  top:22px;
+  right:22px;
+  background:#fff;
+  color:var(--primary);
+  padding:12px 18px;
+  border-radius:30px;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:0 8px 25px rgba(0,0,0,.25);
+  z-index:1000;
+  transition:.3s;
+}
+.cart-icon:hover{transform:scale(1.05)}
+
+/* PRODUCTS */
+.products{
+  padding:50px 6%;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:30px;
+}
+
+.card{
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 15px 35px rgba(0,0,0,.15);
+  transition:.4s;
+}
+.card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 25px 45px rgba(0,0,0,.25);
+}
+
+.card img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+}
+
+.card-body{padding:18px}
+.card-body h3{margin:0;font-size:20px;color:var(--dark)}
+.card-body p{font-size:14px;opacity:.8;margin:8px 0}
+.price{font-size:20px;font-weight:700;color:var(--primary);margin:10px 0}
+
+button{
+  width:100%;
+  padding:11px;
+  border:none;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.add{background:var(--secondary);color:var(--primary);margin-bottom:8px}
+.add:hover{background:#ffe0b2}
+
+.buy{background:var(--accent);color:#fff}
+.buy:hover{background:#43a047}
+
+/* MODALS */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:2000;
+}
+
+.box{
+  background:#fff;
+  padding:25px;
+  border-radius:18px;
+  width:330px;
+  animation:pop .4s ease;
+}
+
+@keyframes pop{
+  from{transform:scale(.7);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+.box h3{text-align:center;margin-top:0;color:var(--primary)}
+.box input,textarea{
+  width:100%;
+  padding:11px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+  font-family:inherit;
+}
+
+.box img{
+  width:200px;
+  display:block;
+  margin:15px auto;
+}
+
+.close{
+  background:#e53935;
+  color:#fff;
+  margin-top:10px;
+}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  padding:25px;
+  background:#fff3e0;
+  font-size:14px;
+  margin-top:30px;
+}
+
+@media(max-width:600px){
+  header h1{font-size:26px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SUBHRAJIT FOOD CENTER</h1>
+  <p>Premium Food & Soft Drinks Store</p>
+</header>
+
+<div class="cart-icon" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</div>
+
+<section class="products" id="products"></section>
+
+<!-- CART -->
+<div class="modal" id="cartModal">
+  <div class="box">
+    <h3>Your Cart</h3>
+    <p id="cartText"></p>
+    <button class="buy" onclick="openAddress()">Checkout</button>
+    <button class="close" onclick="closeAll()">Close</button>
+  </div>
+</div>
+
+<!-- ADDRESS -->
+<div class="modal" id="addressModal">
+  <div class="box">
+    <h3>Delivery Details</h3>
+    <input id="name" placeholder="Full Name">
+    <input id="mobile" placeholder="Mobile Number">
+    <textarea id="address" placeholder="Full Address"></textarea>
+    <button class="buy" onclick="openPayment()">Continue to Payment</button>
+    <button class="close" onclick="closeAll()">Cancel</button>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="modal" id="paymentModal">
+  <div class="box">
+    <h3>Scan & Pay (UPI)</h3>
+    <img src="images/babiqr.png" alt="UPI QR">
+    <p style="text-align:center">Secure UPI Payment</p>
+    <button class="buy" onclick="paymentSuccess()">Payment Done</button>
+  </div>
+</div>
+
+<footer>
+  © 2025 SUBHRAJIT FOOD CENTER. All Rights Reserved.
+</footer>
+
+<script>
+/*
+To change product images:
+Replace image files inside the "images" folder
+or update the image filename below.
+*/
+
+const items = [
+ ["Cheese Burger","burger.jpg","Juicy grilled burger with cheese and fresh veggies.",149],
+ ["Veg Pizza","pizza.jpg","Crispy base pizza loaded with fresh vegetables.",299],
+ ["Fried Chicken","chicken.jpg","Crispy golden fried chicken with spices.",349],
+ ["French Fries","fries.jpg","Classic salted french fries.",99],
+ ["Cold Coffee","coffee.jpg","Chilled creamy cold coffee.",129],
+ ["Soft Drink Combo","softdrink.jpg","Assorted chilled soft drinks.",159],
+ ["Chicken Roll","roll.jpg","Stuffed chicken roll with sauces.",179],
+ ["Ice Cream Sundae","icecream.jpg","Rich ice cream sundae with toppings.",199],
+ ["Mineral Water Pack","water.jpg","Pure and hygienic mineral water.",79],
+ ["Energy Drink","energy.jpg","Instant energy boosting drink.",149]
+];
+
+let cart = 0;
+const products = document.getElementById("products");
+
+items.forEach(i=>{
+  products.innerHTML += `
+  <div class="card">
+    <img src="images/${i[1]}" alt="${i[0]}">
+    <div class="card-body">
+      <h3>${i[0]}</h3>
+      <p>${i[2]}</p>
+      <div class="price">₹${i[3]}</div>
+      <button class="add" onclick="addCart()">Add to Cart</button>
+      <button class="buy" onclick="openAddress()">Buy Now</button>
+    </div>
+  </div>`;
+});
+
+function addCart(){
+  cart++;
+  document.getElementById("count").innerText = cart;
+}
+
+function openCart(){
+  document.getElementById("cartModal").style.display="flex";
+  document.getElementById("cartText").innerText = "Total Items: " + cart;
+}
+
+function openAddress(){
+  closeAll();
+  document.getElementById("addressModal").style.display="flex";
+}
+
+function openPayment(){
+  if(!mobile.value || !address.value){
+    alert("Please fill all delivery details");
+    return;
+  }
+  closeAll();
+  document.getElementById("paymentModal").style.display="flex";
+}
+
+function paymentSuccess(){
+  alert("Order Confirmed! Thank you for shopping.");
+  cart = 0;
+  document.getElementById("count").innerText = 0;
+  closeAll();
+}
+
+function closeAll(){
+  document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+}
+</script>
+
+</body>
+</html>
